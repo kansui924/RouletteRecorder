@@ -21,7 +21,8 @@ jobs:
 
     env:
       THIRDPARTY_ACT: https://github.com/EQAditu/AdvancedCombatTracker/releases/download/3.8.5.288/ACTv3.zip
-      THIRDPARTY_FFXIV_ACT_PLUGIN: https://github.com/ravahn/FFXIV_ACT_Plugin/raw/refs/heads/master/Releases/FFXIV_ACT_Plugin_SDK_3.0.3.7.zip
+      THIRDPARTY_FFXIV_ACT_PLUGIN_DLL: https://raw.githubusercontent.com/NewMoe-Technology/FFXIV_ACT_Plugin_CN/main/SDK/3.0.3.0-CN7.59/FFXIV_ACT_Plugin.dll
+      THIRDPARTY_FFXIV_ACT_PLUGIN_COMMON: https://raw.githubusercontent.com/NewMoe-Technology/FFXIV_ACT_Plugin_CN/main/SDK/3.0.3.0-CN7.59/FFXIV_ACT_Plugin.Common.dll
       SOLUTION_NAME: RouletteRecorder.sln
 
     steps:
@@ -50,12 +51,15 @@ jobs:
           Invoke-WebRequest -Uri ${{ env.THIRDPARTY_ACT }} -OutFile thirdparty\ACT.zip
           Expand-Archive thirdparty\ACT.zip -DestinationPath thirdparty\ACT -Force
 
-          Invoke-WebRequest -Uri ${{ env.THIRDPARTY_FFXIV_ACT_PLUGIN }} -OutFile thirdparty\FFXIV_ACT_Plugin.zip
-          Expand-Archive thirdparty\FFXIV_ACT_Plugin.zip -DestinationPath thirdparty\FFXIV_ACT_Plugin -Force
+          New-Item -Name "thirdparty\FFXIV_ACT_Plugin\SDK" -ItemType "directory" -Force
+
+          Invoke-WebRequest -Uri ${{ env.THIRDPARTY_FFXIV_ACT_PLUGIN_DLL }} -OutFile thirdparty\FFXIV_ACT_Plugin\FFXIV_ACT_Plugin.dll
+          Invoke-WebRequest -Uri ${{ env.THIRDPARTY_FFXIV_ACT_PLUGIN_COMMON }} -OutFile thirdparty\FFXIV_ACT_Plugin\SDK\FFXIV_ACT_Plugin.Common.dll
 
           Get-ChildItem .\thirdparty
           Get-ChildItem .\thirdparty\ACT
           Get-ChildItem .\thirdparty\FFXIV_ACT_Plugin
+          Get-ChildItem .\thirdparty\FFXIV_ACT_Plugin\SDK
 
       - name: Build
         run: msbuild $env:SOLUTION_NAME /p:Configuration=$env:Configuration
